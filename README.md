@@ -36,7 +36,7 @@
 | **High Quality (16–24 GB GPU / 32 GB+ Mac)** | `large-v3-turbo` *(video)* or `anime-whisper` *(ASMR)* | `Qwen3-14B`, `Qwen3-30B-A3B`, `Qwen3-32B`, or `Gemma-4-26B-A4B` | `--preset quality-16gb` or `--preset max-24gb` |
 
 > **Why are `TranslateGemma` and `Sakura` not listed?**
-> `TranslateGemma`'s chat template rejects system prompts and structured JSON batches, and `Sakura` fine-tunes are trained for fixed plain-text prompts rather than strict JSON subtitle batches. Stick to the tested models in the tables below for reliable results.
+> `TranslateGemma`'s chat template rejects system prompts and structured JSON batches, and `Sakura` fine-tunes are trained for fixed plain-text prompts rather than strict JSON subtitle batches. Stick to the tested models listed above (and in the [Model Reference](#model-reference) below) for reliable results.
 
 ---
 
@@ -169,7 +169,7 @@ llama-server \
 # Check ffmpeg, separator, ASR, LLM server, and model settings
 kotosub doctor
 
-# Quick pre-flight check on a real file (or omit the file to run a fast check)
+# Quick pre-flight check (or pass a media file to test real audio)
 kotosub smoketest --mode fast -b binding.yaml
 ```
 
@@ -219,7 +219,7 @@ Adding `--nsfw` (or setting `nsfw = true` in `kotosub.toml`) enables:
    # 8-10 GB GPU (selects Huihui-Qwen3-8B-abliterated-v2; works for zh-Hans, zh-Hant, zh-HK, en)
    kotosub init --mode asmr --nsfw --preset balanced-8gb -t zh-Hans
 
-   # 10-24 GB GPU (selects Qwen3.5-9B-Uncensored-HauhauCS-Aggressive)
+   # 10-24 GB GPU (selects Qwen3.5-9B-Uncensored-HauhauCS-Aggressive; zh-HK uses Huihui-Qwen3-8B-abliterated-v2)
    kotosub init --mode asmr --nsfw --preset quality-16gb -t en
    ```
 

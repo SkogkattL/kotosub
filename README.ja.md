@@ -14,13 +14,13 @@
 
 ### 主な機能
 
-- **動画・映画・複数トラック ASMR フォルダに対応：** 単一ファイルから音声アルバム全体のバッチ処理まで対応。動画モードは `.ass` / `.srt`（動画解像度を自動検出）を出力し、ASMR モードは `.lrc` / `.vtt` を出力（ささやき向けフィルターおよびバイノーラル `mono_mix` / `left` / `right` / `dual_merge` 対応）。
+- **動画・映画・複数トラック ASMR フォルダに対応：** 単一ファイルから音声アルバム全体のバッチ処理まで対応。動画モードは `.ass` / `.srt`（動画解像度を自動検出）を出力し、ASMR モードは `.lrc` / `.vtt` を出力（ささやき声に配慮した音声フィルターおよびステレオ / バイノーラル音声のチャンネル処理 `mono_mix` / `left` / `right` / `dual_merge` に対応）。
 - **完全ローカル NSFW モード（`--nsfw`）：** `--mode video`・`--mode asmr` の両方と併用可能。クラウド API への送信を強制ロックし、実行前にローカル LLM の拒否チェックを行い、吐息・喘ぎ声のループ誤認識を整理（`--vocalization-policy`）した上で、文字起こしキャッシュ保存後に一時 WAV を自動削除します。
-- **多言語翻訳 & バイリンガル字幕：** 簡体字中国語（`zh-Hans` / `cn`）、繁体字中国語（`zh-Hant` / `tw`）、香港繁体字（`zh-HK` / `hk`）、英語（`en`）、日本語書き起こしのみ（`ja` / `jp`）に対応。二言語表示や日本語トラックの個別出力（`--source-track [off|bilingual|separate]`）も選べます。
-- **用語集・固有名詞バインディング（`-b`）：** 複数の YAML/TOML 用語集を重ねて適用でき、ASR の誤変換補正やキャラクター名・専門用語の表記統一が可能です。
+- **多言語翻訳 & バイリンガル字幕：** 簡体字中国語（`zh-Hans` / `cn`）、繁体字中国語（`zh-Hant` / `tw`）、香港繁体字（`zh-HK` / `hk`）、英語（`en`）、日本語書き起こしのみ（`ja` / `jp`）に対応。バイリンガル表示や日本語字幕の個別出力（`--source-track [off|bilingual|separate]`）も選べます。
+- **カスタム用語集・キャラクター名指定（`-b`）：** 複数の YAML/TOML 用語集を重ねて適用でき、ASR の誤変換補正やキャラクター名・専門用語の表記統一が可能です。
 - **高速な再翻訳 & レジューム：** 文字起こし結果を `.kotosub_cache/` に保存するため、固有名詞の修正や翻訳先言語の変更は `kotosub retranslate` で音声認識をやり直さずに即座に完了。中断された翻訳もチェックポイントから再開できます。
-- **実行前チェック & 自動品質レポート：** 長時間処理の前に環境・接続・モデル応答をチェックし、翻訳後は欠落・日本語仮名の残留・簡体/繁体混在・文字数超過・用語漏れ・AI 拒否を自動検査して `*.report.json` を出力します。
-- **軽量な純 Python コア：** 本体依存は純 Python（`3.11–3.14`）のみ。音声認識（`faster-whisper` / CUDA）やボーカル分離（`demucs` / `audio-separator`）はオプション拡張で、翻訳は OpenAI 互換ローカルサーバー（`llama-server`、Ollama、LM Studio、vLLM）に接続します。
+- **実行前チェック & 自動品質レポート：** 長時間処理の前に環境・接続・モデル応答をチェックし、翻訳後は翻訳漏れ・日本語仮名の残留・簡体字/繁体字の混在・表示速度（読み上げ速度）超過・用語漏れ・AI による拒否を自動検査して `*.report.json` を出力します。
+- **軽量な純 Python コア：** 本体依存は純 Python（`3.11–3.14`）のみ。音声認識（`faster-whisper` / CUDA）やボーカル分離（`demucs` / `audio-separator`）はオプションとして必要に応じて追加でき、翻訳は OpenAI 互換ローカルサーバー（`llama-server`、Ollama、LM Studio、vLLM）に接続します。
 
 ---
 
@@ -30,13 +30,13 @@
 | :--- | :--- | :--- | :--- |
 | **動画・アニメ・映画・長時間ファイル（30–120分以上）** | `large-v3-turbo`（`faster-whisper`） | `Qwen3-8B`（8 GB GPU）または `Qwen3-14B`（12–16 GB GPU） | `--mode video --separator none`（NVIDIA GPU なら `[whisper-cuda]` で約15〜20倍高速。BGM が非常に大きい場合のみ `2pass` 分離を使用） |
 | **通常 ASMR・小声の朗読** | `anime-whisper`（または `large-v3-turbo`） | `Qwen3-8B` または `Qwen3-14B` | `--mode asmr`（ささやき声を消さないよう `separator = "none"` を維持） |
-| **NSFW ASMR・ささやき音声** | `anime-whisper` | `Huihui-Qwen3-8B-abliterated-v2` *（全言語対応）* または `Huihui-HY-MT1.5-7B-abliterated` *（`zh-Hans` / `en`、`llama-server` 向け）* | `--mode asmr --nsfw`（`large-v3-turbo` が落としやすい小声・吐息混じりのセリフも `anime-whisper` なら拾えます） |
-| **NSFW 動画** | `anime-whisper` *（小声多め）* または `large-v3-turbo` *（通常会話）* | `Huihui-Qwen3-8B-abliterated-v2`（8–10 GB）または `Qwen3.5-9B-Uncensored-HauhauCS-Aggressive`（10–12 GB） | `--mode video --nsfw`（ローカル強制ロック・分離デフォルト無効） |
+| **NSFW ASMR・親密なささやき音声** | `anime-whisper` | `Huihui-Qwen3-8B-abliterated-v2` *（全言語対応）* または `Huihui-HY-MT1.5-7B-abliterated` *（`zh-Hans` / `en`、`llama-server` 向け）* | `--mode asmr --nsfw`（`large-v3-turbo` が落としやすい小声・吐息混じりのセリフも `anime-whisper` なら拾えます） |
+| **NSFW 動画** | `anime-whisper` *（小声多め）* または `large-v3-turbo` *（通常会話）* | `Huihui-Qwen3-8B-abliterated-v2`（8–10 GB）または `Qwen3.5-9B-Uncensored-HauhauCS-Aggressive`（10–12 GB） | `--mode video --nsfw`（ローカル限定ロック・デフォルトで分離無効 `separator = "none"`） |
 | **CPU のみ / 省 VRAM（4–6 GB）** | `large-v3-turbo` *（CPU `int8`）* | `Qwen3-4B` *（全言語）* または `HY-MT1.5-1.8B` *（`zh-Hans` / `en`、`llama-server` 向け）* | `--preset lite-cpu`（`separator = "none"`） |
 | **高品質（16–24 GB GPU / 32 GB+ Mac）** | `large-v3-turbo` *（動画）* または `anime-whisper` *（ASMR）* | `Qwen3-14B`、`Qwen3-30B-A3B`、`Qwen3-32B`、`Gemma-4-26B-A4B` | `--preset quality-16gb` または `--preset max-24gb` |
 
 > **`TranslateGemma` と `Sakura` を推奨一覧から外している理由：**
-> `TranslateGemma` はチャットテンプレート上 `system` ロールと JSON バッチを受け付けず、`Sakura` 系は固定の中国語プレーンテキスト形式に特化しているため、厳格な JSON 字幕バッチ処理には適していません。下記の検証済みモデルをご利用ください。
+> `TranslateGemma` はチャットテンプレートがシステムプロンプトや構造化 JSON バッチを受け付けず、`Sakura` 系ファインチューンモデルは厳格な JSON 字幕バッチではなく固定のプレーンテキスト形式のプロンプト向けに学習されているためです。安定した結果を得るには、上表のおすすめモデル（または下部の[モデル一覧](#モデル一覧)にある検証済みモデル）をご利用ください。
 
 ---
 
@@ -44,10 +44,10 @@
 
 - **OS：** Windows 10/11、macOS（Apple Silicon / Intel）、Linux
 - **Python：** `3.11–3.14`（`>=3.11,<3.15`、`uv` が自動管理）
-- **パッケージランナー：** [`uv`](https://docs.astral.sh/uv/)
+- **パッケージ管理ツール：** [`uv`](https://docs.astral.sh/uv/)
 - **FFmpeg（`ffmpeg` + `ffprobe`）：** 動画・音声の入力に必須（`.srt`/`.ass` のみの翻訳では不要）
 - **Windows Visual C++ 再頒布可能パッケージ（x64）：** 新規 Windows で `faster-whisper`（`ctranslate2.dll`）を使う場合に必須
-- **ローカル LLM サーバー：** OpenAI 互換エンドポイント——[`llama-server`](https://github.com/ggml-org/llama.cpp) 推奨（[Ollama](https://ollama.com/)、[LM Studio](https://lmstudio.ai/)、vLLM も利用可。`-t ja` では不要）
+- **ローカル LLM サーバー：** OpenAI 互換サーバー（[`llama-server`](https://github.com/ggml-org/llama.cpp) 推奨。[Ollama](https://ollama.com/)、[LM Studio](https://lmstudio.ai/)、vLLM も利用可。`-t ja` 使用時は不要）
 - **ディスク容量：** 本体数 MB ＋ 使用する音声認識・LLM モデル用に **5〜25 GB** 程度。
 
 ---
@@ -143,9 +143,9 @@ kotosub init --preset balanced-8gb -t en
 kotosub init --mode asmr --preset balanced-8gb -t zh-Hans
 ```
 
-プリセット一覧：`lite-cpu`、`balanced-8gb`、`quality-16gb`、`max-24gb`。すべて標準でローカル `faster-whisper`（`large-v3-turbo`）と思考モード無効化済み Qwen3 を設定します。
+プリセット一覧：`lite-cpu`、`balanced-8gb`、`quality-16gb`、`max-24gb`。すべて標準でローカル `faster-whisper`（`large-v3-turbo`）と、思考モードを無効化した Qwen3 が設定されます。
 
-> **ASMR のコツ：** `kotosub.toml` の `[asr]` で `model = "anime-whisper"` に変更すると、ささやき声や吐息混じりの日本語認識精度が大きく向上します（ショートハンドは自動解決されます）。
+> **ASMR のコツ：** `kotosub.toml` の `[asr]` で `model = "anime-whisper"` に変更すると、ささやき声や吐息混じりの日本語認識精度が大きく向上します（`"anime-whisper"` は `kotosub` が自動でモデル ID に解決します）。
 
 ### 2. ローカル LLM サーバーを起動
 
@@ -161,12 +161,15 @@ llama-server \
   -ctk q8_0 -ctv q8_0
 ```
 
-> **Qwen3 / Qwen3.5・Gemma 4：** 思考トークンによる遅延や出力崩れを防ぐため、`[llm.local.extra_body]` の `chat_template_kwargs = { enable_thinking = false }` を維持してください（古い `llama-server` では `--jinja` も併用）。
+> **Qwen3 / Qwen3.5・Gemma 4：** 思考トークンによる速度低下や出力への混入を防ぐため、`[llm.local.extra_body]` の `chat_template_kwargs = { enable_thinking = false }`（`kotosub init` で自動記述）を維持してください（古い `llama-server` では `--jinja` も併用）。
 
 ### 3. 環境チェック
 
 ```bash
+# ffmpeg・ボーカル分離・ASR・LLM サーバー・モデル設定をまとめて診断
 kotosub doctor
+
+# クイック事前チェック（実ファイルを渡して音声込みで検証することも可能）
 kotosub smoketest --mode fast -b binding.yaml
 ```
 
@@ -203,9 +206,9 @@ kotosub run episode04.mkv --separator none -t ja
 ## クイックスタート — NSFW モード（`--nsfw` + `video` / `asmr`）
 
 `--nsfw`（または `kotosub.toml` の `nsfw = true`）を有効にすると、以下が自動適用されます：
-- **完全ローカル強制ロック：** クラウド API へのフォールバックを強制無効化。
-- **事前拒否チェック：** 実行前に親密な日本語プローブ文でモデルが拒否・検閲しないことを確認。
-- **吐息・ループ音声の整理：** 反復的な吐息誤認識を自動で簡潔化（`--vocalization-policy [drop|compact|keep]`）。後から `kotosub retranslate` で再調整可能。
+- **完全ローカル強制ロック：** クラウド API へのフォールバックを強制無効化し、プライベートな音声やテキストが PC 外へ送信されないようにします。
+- **事前拒否チェック：** 実行前にテスト用の親密な日本語セリフで、ローカルモデルが拒否・検閲しないことを確認します。
+- **吐息・喘ぎ声のループ整理：** 反復的な呼吸・喘ぎ声の誤認識をデフォルトで簡潔化（`--vocalization-policy [drop|compact|keep]`）。後から `kotosub retranslate` で文字起こしをやり直さずに再調整できます。
 - **一時 WAV 自動削除：** `.asr.json` 保存直後に一時 WAV を削除し、`--mode video --nsfw` でも小声を守るためデフォルトで `separator = "none"` に設定。
 
 ### セットアップ手順
@@ -216,13 +219,13 @@ kotosub run episode04.mkv --separator none -t ja
    # 8-10 GB GPU（Huihui-Qwen3-8B-abliterated-v2 を自動選択）
    kotosub init --mode asmr --nsfw --preset balanced-8gb -t zh-Hans
 
-   # 10-24 GB GPU（Qwen3.5-9B-Uncensored-HauhauCS-Aggressive を自動選択）
+   # 10-24 GB GPU（Qwen3.5-9B-Uncensored-HauhauCS-Aggressive を自動選択。zh-HK は Huihui-Qwen3-8B-abliterated-v2）
    kotosub init --mode asmr --nsfw --preset quality-16gb -t en
    ```
 
    ASMR / 小声の NSFW 音声では、`kotosub.toml` の `[asr].model` を `"anime-whisper"` に設定してください。
 
-2. **検閲解除 / アブリテート済みローカルモデルを起動：**
+2. **無検閲 / 拒否解除（abliterated）ローカルモデルを起動：**
 
    ```bash
    llama-server \
@@ -234,7 +237,7 @@ kotosub run episode04.mkv --separator none -t ja
      -ctk q8_0 -ctv q8_0
    ```
 
-   *（`zh-Hans` または `en` 限定なら軽量な `Huihui-HY-MT1.5-7B-abliterated` も `llama-server` の厳格 JSON 文法制約付きで安定動作します。）*
+   *（`zh-Hans` または `en` 限定なら軽量な `Huihui-HY-MT1.5-7B-abliterated` も利用できます。`-m`・`--alias` を指定し、`kotosub.toml` の `[llm.local].model` を更新すると、`llama-server` 上で厳格な JSON スキーマ文法制約が自動適用されます。）*
 
 3. **拒否チェック後に実行：**
 
@@ -282,34 +285,34 @@ kotosub models --stage llm -t zh-HK --json
 | `Qwen3-8B` | 4.6 GB | **8 GB GPU / 映画・長時間動画** | `zh-Hans`, `zh-Hant`, `zh-HK`, `en` | 16 / 30 | 8 GB 環境の定番。全ターゲットで安定。思考モード無効推奨。 |
 | `Qwen3-14B` | 8.3 GB | **12–16 GB GPU / 長編動画** | `zh-Hans`, `zh-Hant`, `zh-HK`, `en` | 25 / 35 | 大バッチや厳格な用語集に最適。思考モード無効推奨。 |
 | `Qwen3-30B-A3B` | 18.0 GB | 24 GB GPU / 36 GB+ Mac | `zh-Hans`, `zh-Hant`, `zh-HK`, `en` | 30 / 40 | 高速 MoE、自然な対話品質。思考モード無効推奨。 |
-| `Qwen3-32B` | 19.0 GB | 24 GB GPU / 36 GB+ Mac | `zh-Hans`, `zh-Hant`, `zh-HK`, `en` | 30 / 40 | ローカル最高クラスの密モデル。思考モード無効推奨。 |
-| `Gemma-4-26B-A4B` | 18.0 GB | 24 GB GPU / 32–36 GB Mac | `en`, `zh-Hant`, `zh-HK`, `zh-Hans` | 30 / 40 | 高速 MoE、英語・繁体字に強い。思考無効＋`llama-server --jinja` 推奨。 |
-| `HY-MT1.5-1.8B` | 2.0 GB | 超軽量 CPU / 4 GB GPU | `zh-Hans`, `en` | 12 / 20 | 翻訳特化モデル。`llama-server`/vLLM の `json_schema` 必須。 |
-| `HY-MT1.5-7B` | 5.0 GB | 8 GB GPU（`zh-Hans` / `en` 専用） | `zh-Hans`, `en` | 16 / 25 | 高速翻訳モデル。`json_schema` 必須（繁体字は Qwen3 推奨）。 |
+| `Qwen3-32B` | 19.0 GB | 24 GB GPU / 36 GB+ Mac | `zh-Hans`, `zh-Hant`, `zh-HK`, `en` | 30 / 40 | Dense（非 MoE）モデルとしてローカル最高水準の翻訳品質。思考モード無効推奨。 |
+| `Gemma-4-26B-A4B` | 18.0 GB | 24 GB GPU / 32–36 GB Mac | `en`, `zh-Hant`, `zh-HK`, `zh-Hans` | 30 / 40 | 高速 MoE（アクティブ約 3.8B パラメータ）、英語・繁体字に強い。思考無効＋`llama-server --jinja` 推奨。 |
+| `HY-MT1.5-1.8B` | 2.0 GB | 超軽量 CPU / 4 GB GPU | `zh-Hans`, `en` | 12 / 20 | 翻訳特化モデル。`llama-server`/vLLM の `json_schema` 必須（繁体字は Qwen3 推奨）。 |
+| `HY-MT1.5-7B` | 5.0 GB | 8 GB GPU（`zh-Hans` / `en` 向け） | `zh-Hans`, `en` | 16 / 25 | 高速翻訳モデル。`json_schema` 必須（繁体字は Qwen3 推奨）。 |
 
 ### NSFW / 無検閲翻訳 LLM
 
 | モデル ID | 推定 VRAM / 量子化 | おすすめ用途 | 対応言語 | バッチ（推奨 / 最大） | 備考 |
 | :--- | :--- | :--- | :--- | :---: | :--- |
 | `Huihui-Qwen3-8B-abliterated-v2` | 7.0 GB *（Q5_K_M / Q6_K）* | **8–10 GB GPU NSFW 万能モデル** | `zh-Hans`, `zh-Hant`, `zh-HK`, `en` | 16 / 30 | 厳格 JSON に最も強く全言語対応。思考モード無効推奨。 |
-| `Huihui-HY-MT1.5-7B-abliterated` | 6.0 GB *（Q5_K_M / Q6_K）* | **省メモリ NSFW ASMR（`zh-Hans` / `en`）** | `zh-Hans`, `en` | 16 / 25 | 高速・拒否なし。`llama-server`/vLLM 推奨。 |
-| `Qwen3.5-9B-Uncensored-HauhauCS-Aggressive` | 7.5 GB *（Q4_K_M / Q5_K_M）* | **10–16 GB GPU 高性能 NSFW** | `zh-Hans`, `zh-Hant`, `en` | 16 / 30 | 文脈理解と日英・日中品質が高い。思考モード無効推奨。 |
+| `Huihui-HY-MT1.5-7B-abliterated` | 6.0 GB *（Q5_K_M / Q6_K）* | **省メモリ NSFW ASMR（`zh-Hans` / `en`）** | `zh-Hans`, `en` | 16 / 25 | 高速・拒否なし。`llama-server`/vLLM の `json_schema` 必須（繁体字は `Huihui-Qwen3` 推奨）。 |
+| `Qwen3.5-9B-Uncensored-HauhauCS-Aggressive` | 7.5 GB *（Q4_K_M / Q5_K_M）* | **10–16 GB GPU 高性能 NSFW** | `zh-Hans`, `zh-Hant`, `en` | 16 / 30 | 文脈理解と日英・日中翻訳の品質が高く、拒否なし。思考モード無効推奨。 |
 
 ### 音声認識（ASR）モデル
 
 | モデル ID | バックエンド | 推定 VRAM | おすすめ用途 | 備考 |
 | :--- | :--- | ---: | :--- | :--- |
-| `faster-whisper-large-v3-turbo` | `faster-whisper` | 3.0 GB | **動画・映画・アニメ・長時間ファイル** | 高速＆単語レベルタイムスタンプ対応（`large-v3-turbo`）。RTX 3080＋`[whisper-cuda]` で80分映画を約2分で文字起こし。 |
-| `anime-whisper` | `faster-whisper` | 2.5 GB | **ASMR・NSFW・ささやき音声** | `quantumcookie/anime-whisper-ct2` へ自動解決。`large-v3-turbo` が落としやすい小声も拾い、Silero VAD で自動区間分割。 |
-| `kotoba-whisper-v2` | `faster-whisper` | 2.5 GB | 高速な日本語会話 | `kotoba-tech/kotoba-whisper-v2.0-faster` へ自動解決（Silero VAD 自動分割）。 |
+| `faster-whisper-large-v3-turbo` | `faster-whisper` | 3.0 GB | **動画・映画・アニメ・長時間ファイル** | 高速＆単語レベルタイムスタンプ対応（`large-v3-turbo`）。RTX 3080 + `[whisper-cuda]` で80分映画を約2分で文字起こし。 |
+| `anime-whisper` | `faster-whisper` | 2.5 GB | **ASMR・NSFW・ささやき音声** | `quantumcookie/anime-whisper-ct2` に自動解決。`large-v3-turbo` が落としやすい小声・親密なセリフも拾い、Silero VAD で自動区間分割。 |
+| `kotoba-whisper-v2` | `faster-whisper` | 2.5 GB | 高速な日本語会話 | `kotoba-tech/kotoba-whisper-v2.0-faster` に自動解決（Silero VAD 自動分割）。 |
 | `Qwen3-ASR-0.6B` / `1.7B` *（上級者向け）* | `qwen3-asr-http` | 2.0–5.0 GB | Linux HTTP ASR サーバー | 標準の `vllm serve` は単語タイムスタンプを返さないため、`Qwen3-ForcedAligner-0.6B` ラッパーと `--served-model-name` が必要。 |
 
 ---
 
 ## トラブルシューティング & Q&A
 
-**Q：Windows でインストール時に Python 3.15 / `onnxruntime` エラーが出る。**
-`uv tool install` に `--python "<3.15"`（または `--python 3.13`）を付けて実行してください。
+**Q：Windows でインストール時に Python 3.15 / `onnxruntime` の wheel が見つからずエラーが出る。**
+`uv tool install` に `--python "<3.15"`（または `--python 3.13`）を付けて実行してください。Python 未導入の新しい Windows 環境では、`uv` が `kotosub` のバージョン制約を読む前に Python 3.15 を自動取得してしまうことがあります。
 
 **Q：Windows で `ctranslate2.dll` / `DLL load failed` エラーが出る。**
 Microsoft Visual C++ 再頒布可能パッケージ（x64）をインストールしてください：
@@ -324,13 +327,13 @@ uv tool install --force --reinstall --python "<3.15" "kotosub[whisper-cuda] @ gi
 ```
 
 **Q：`exit code 2 (FLAGGED)` で終了した。失敗したの？**
-いいえ、字幕ファイルはすべて正常に出力されています。終了コード `2` は「小声による低信頼度や仮名残留などの注意フラグが 1 件以上あった」という通知です。字幕と同じ場所の `*.report.json` で該当行とタイムスタンプを確認できます。
+いいえ、字幕ファイルはすべて正常に出力されています。終了コード `2` は「小声による低信頼度、表示速度の超過、日本語仮名の残留などの注意フラグが 1 件以上あった」という通知です。字幕と同じ場所の `*.report.json` で該当行とタイムスタンプを確認できます。
 
 **Q：ASMR / NSFW 音声で `large-v3-turbo` が小声のセリフを飛ばしてしまう。**
-`kotosub.toml` の `[asr].model` を `"anime-whisper"` に変更し、`--mode asmr` かつ `separator = "none"` で実行してください。
+標準の Whisper モデルは非常に小さな声や吐息混じりの親密なセリフを省いてしまうことがあります。`kotosub.toml` の `[asr].model` を `"anime-whisper"` に変更し、`--mode asmr` かつ `separator = "none"` で実行してください。
 
 **Q：`anime-whisper` や `kotoba-whisper-v2` で `WARN_ASR_NO_WORD_TIMESTAMPS` が出る。**
-これらの蒸留モデルは単語アライメントヘッドを持たないため、`kotosub` が自動的に Silero VAD で発話単位のタイムスタンプを付与します。動作に問題はなく、`[asr]` で `word_timestamps = false` にすれば警告を消せます。
+これらの蒸留モデルは単語レベルのタイムスタンプ位置合わせ機能を持たないため、`kotosub` が自動的に Silero VAD で発話単位のタイムスタンプを付与します。動作に問題はなく、`[asr]` で `word_timestamps = false` にすれば警告を消せます。
 
 **Q：動画処理で `ERR_SEPARATOR_NOT_FOUND` が出る。**
 `balanced-8gb` などの動画プリセットは既定で `separator = "2pass"` です。`--separator none` を付けて実行するか（多くのアニメ・映画は `large-v3-turbo` だけで十分高精度）、`uv tool install demucs` を実行してください。
@@ -347,16 +350,19 @@ chat_template_kwargs = { enable_thinking = false }
 ローカル LLM サーバーが `[llm.local].base_url`（既定 `http://127.0.0.1:8080/v1`）で起動しているか、また `--alias`（Ollama の場合はモデル名）が `kotosub.toml` の `[llm.local].model` と一致しているか確認してください。
 
 **Q：8–10 GB GPU で `llama-server` と `faster-whisper` を同時実行すると VRAM 不足になる。**
-`llama-server` に `-np 1 -ctk q8_0 -ctv q8_0 -fa on` を指定して KV スロットを 1 つに絞る（1 GB 以上節約可能）、Q5/Q6 の 7B–8B モデルを使う、または CPU 版 `[whisper]` を使ってください。
+`llama-server` に `-np 1 -ctk q8_0 -ctv q8_0 -fa on` を指定して KV スロットを 1 つに絞る（1 GB 以上節約可能）、Q5/Q6 の 7B–8B モデルを使う、または音声認識を CPU 版 `[whisper]`（CPU `int8`）に切り替えて VRAM を LLM に譲ってください。
 
 **Q：ローカル LLM が成人向けセリフを拒否する（`ERR_LLM_REFUSAL`）。**
-無検閲 / アブリテート済みモデル（`Huihui-Qwen3-8B-abliterated-v2`、`Qwen3.5-9B-Uncensored-HauhauCS-Aggressive`、`Huihui-HY-MT1.5-7B-abliterated`）へ切り替え、`--nsfw` を指定してください。
+無検閲 / 拒否解除（abliterated）ローカルモデル（`Huihui-Qwen3-8B-abliterated-v2`、`Qwen3.5-9B-Uncensored-HauhauCS-Aggressive`、`zh-Hans`/`en` 向けなら `Huihui-HY-MT1.5-7B-abliterated`）へ切り替え、`--nsfw` を指定してください。
 
 **Q：文字起こしをやり直さずに固有名詞だけ直したり別言語へ翻訳したい。**
 `.kotosub_cache/` のキャッシュを再利用する `kotosub retranslate` を使ってください：
 ```bash
 kotosub retranslate movie.mkv -b updated_names.yaml -t en --no-resume
 ```
+
+**Q：GUI やバッチツールから `kotosub` をスクリプト制御できますか？**
+はい。人間向けのログや表は常に `stderr` へ出力され、`--json-events`（構造化 NDJSON の進捗イベント）または `kotosub models --json` を指定しない限り `stdout` は空のまま保たれます。
 
 ---
 
@@ -422,4 +428,4 @@ uv run ruff check src tests
 
 ## ライセンス
 
-**MIT**（[LICENSE](LICENSE)）— 個人・商用問わず無料で利用できます。`kotosub` 自体は AI モデルの重みを同梱していないため、商用利用時は使用する各ローカル ASR/LLM モデルのライセンスもご確認ください。
+**MIT**（[LICENSE](LICENSE)）— 個人・商用問わず無料で利用できます。`kotosub` 自体は AI モデルの重みを同梱していないため、ご利用になる各ローカル ASR/LLM モデルのライセンスもあわせてご確認ください。
