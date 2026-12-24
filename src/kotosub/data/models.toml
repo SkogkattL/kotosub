@@ -1,0 +1,276 @@
+# Curated local model catalog & hardware presets for kotosub
+
+[[models]]
+id = "Qwen3-4B"
+stage = "llm"
+vram_gb = 3.0
+cpu_friendly = true
+best_fit = "CPU / 4-6 GB GPU / 8 GB Mac"
+targets = ["zh-Hans", "zh-Hant", "zh-HK", "en"]
+domains = ["general", "anime", "lyrics", "asmr"]
+recommended_batch_size = 12
+max_batch_size = 20
+quirks = ["qwen3_thinking"]
+notes = "Compact Apache 2.0 model with strong JSON batching across all Chinese variants and English; disable thinking mode via extra_body."
+
+[[models]]
+id = "HY-MT1.5-1.8B"
+stage = "llm"
+vram_gb = 2.0
+cpu_friendly = true
+best_fit = "CPU / 4 GB GPU / edge"
+targets = ["zh-Hans", "en"]
+domains = ["general", "anime", "asmr"]
+recommended_batch_size = 12
+max_batch_size = 20
+quirks = []
+notes = "Ultra-light MT model for zh-Hans and English; requires a server with json_schema grammar support (llama-server/vLLM)."
+
+[[models]]
+id = "HY-MT1.5-7B"
+stage = "llm"
+vram_gb = 5.0
+cpu_friendly = false
+best_fit = "8 GB GPU / 16 GB Mac"
+targets = ["zh-Hans", "en"]
+domains = ["general", "anime", "lyrics", "asmr"]
+recommended_batch_size = 16
+max_batch_size = 25
+quirks = []
+notes = "Fast JA->zh-Hans/en MT model; requires a server with json_schema grammar support (llama-server/vLLM). Use Qwen3 for zh-Hant or zh-HK."
+
+[[models]]
+id = "Qwen3-8B"
+stage = "llm"
+vram_gb = 4.6
+cpu_friendly = false
+best_fit = "8 GB GPU / 16 GB Mac"
+targets = ["zh-Hans", "zh-Hant", "zh-HK", "en"]
+domains = ["general", "anime", "lyrics", "asmr"]
+recommended_batch_size = 16
+max_batch_size = 30
+quirks = ["qwen3_thinking"]
+notes = "Recommended 8 GB default for video, large files, and normal ASMR across zh-Hans/zh-Hant/zh-HK/en; disable thinking mode via extra_body."
+
+[[models]]
+id = "Qwen3-14B"
+stage = "llm"
+vram_gb = 8.3
+cpu_friendly = false
+best_fit = "12-16 GB GPU / 32 GB Mac"
+targets = ["zh-Hans", "zh-Hant", "zh-HK", "en"]
+domains = ["general", "anime", "lyrics", "asmr"]
+recommended_batch_size = 25
+max_batch_size = 35
+quirks = ["qwen3_thinking"]
+notes = "Recommended 12-16 GB default for long movies, large batches (batch_size = 25), and strict glossary compliance; disable thinking mode."
+
+[[models]]
+id = "Huihui-HY-MT1.5-7B-abliterated"
+stage = "llm"
+vram_gb = 6.0
+cpu_friendly = false
+best_fit = "8-10 GB GPU"
+targets = ["zh-Hans", "en"]
+domains = ["general", "anime", "asmr", "nsfw"]
+recommended_batch_size = 16
+max_batch_size = 25
+quirks = []
+nsfw_safe = true
+notes = "Compact abliterated MT model for zh-Hans and English NSFW/ASMR (Q5_K_M/Q6_K ~5.5-6.5 GB); requires llama-server/vLLM json_schema support."
+
+[[models]]
+id = "Huihui-Qwen3-8B-abliterated-v2"
+stage = "llm"
+vram_gb = 7.0
+cpu_friendly = false
+best_fit = "8-10 GB GPU"
+targets = ["en", "zh-Hans", "zh-Hant", "zh-HK"]
+domains = ["general", "anime", "asmr", "nsfw"]
+recommended_batch_size = 16
+max_batch_size = 30
+quirks = ["qwen3_thinking"]
+nsfw_safe = true
+notes = "Best all-around uncensored model for NSFW/ASMR and video across all Chinese variants and English (Q5_K_M/Q6_K ~6.5-7.5 GB); disable thinking mode."
+
+[[models]]
+id = "Qwen3.5-9B-Uncensored-HauhauCS-Aggressive"
+stage = "llm"
+vram_gb = 7.5
+cpu_friendly = false
+best_fit = "10-12 GB GPU"
+targets = ["en", "zh-Hans", "zh-Hant"]
+domains = ["general", "anime", "asmr", "nsfw"]
+recommended_batch_size = 16
+max_batch_size = 30
+quirks = ["qwen3_thinking"]
+nsfw_safe = true
+notes = "Dense 9B uncensored build for 10-16 GB GPUs (Q4_K_M/Q5_K_M ~6.5-7.5 GB); strong contextual JA->EN and Chinese; disable thinking mode."
+
+[[models]]
+id = "Gemma-4-26B-A4B"
+stage = "llm"
+vram_gb = 18.0
+cpu_friendly = false
+best_fit = "24 GB GPU / 32-36 GB Mac"
+targets = ["en", "zh-Hant", "zh-HK", "zh-Hans"]
+domains = ["general", "anime", "lyrics"]
+recommended_batch_size = 30
+max_batch_size = 40
+quirks = ["gemma4_thinking"]
+notes = "Fast MoE throughput (~3.8B active params), strong English and Traditional Chinese naturalness; disable thinking mode via extra_body (use --jinja in llama-server)."
+
+[[models]]
+id = "Qwen3-30B-A3B"
+stage = "llm"
+vram_gb = 18.0
+cpu_friendly = false
+best_fit = "24 GB GPU / 36 GB+ Mac"
+targets = ["zh-Hans", "zh-Hant", "zh-HK", "en"]
+domains = ["general", "anime", "lyrics", "asmr"]
+recommended_batch_size = 30
+max_batch_size = 40
+quirks = ["qwen3_thinking"]
+notes = "High-ceiling MoE local model for long movies, dialogue context, and strict bindings; disable thinking mode."
+
+[[models]]
+id = "Qwen3-32B"
+stage = "llm"
+vram_gb = 19.0
+cpu_friendly = false
+best_fit = "24 GB GPU / 36 GB+ Mac"
+targets = ["zh-Hans", "zh-Hant", "zh-HK", "en"]
+domains = ["general", "anime", "lyrics", "asmr"]
+recommended_batch_size = 30
+max_batch_size = 40
+quirks = ["qwen3_thinking"]
+notes = "Dense 32B local quality ceiling for complex dialogue, strict bindings, and local ASMR; disable thinking mode."
+
+[[models]]
+id = "faster-whisper-large-v3-turbo"
+stage = "asr"
+vram_gb = 3.0
+cpu_friendly = true
+best_fit = "CPU (int8) / 4-8 GB GPU (video & large files)"
+targets = ["ja"]
+domains = ["general", "anime", "asmr"]
+backend = "faster-whisper"
+quirks = []
+notes = "Best default for video, anime, movies, and large files; fast with word-level timestamps and automatic CPU fallback (maps to 'large-v3-turbo')."
+
+[[models]]
+id = "anime-whisper"
+stage = "asr"
+vram_gb = 2.5
+cpu_friendly = true
+best_fit = "CPU / 4-8 GB GPU (ASMR & NSFW)"
+targets = ["ja"]
+domains = ["anime", "asmr", "nsfw"]
+backend = "faster-whisper"
+quirks = []
+nsfw_safe = true
+notes = "Best for ASMR, NSFW, and whispered/breathy dialogue (maps to 'quantumcookie/anime-whisper-ct2'); uses Silero VAD utterance chunking automatically."
+
+[[models]]
+id = "kotoba-whisper-v2"
+stage = "asr"
+vram_gb = 2.5
+cpu_friendly = true
+best_fit = "CPU / 4-8 GB GPU"
+targets = ["ja"]
+domains = ["general", "anime", "asmr"]
+backend = "faster-whisper"
+quirks = []
+notes = "Distilled Japanese Whisper variant for fast dialogue (maps to 'kotoba-tech/kotoba-whisper-v2.0-faster'); uses Silero VAD utterance chunking automatically."
+
+[[models]]
+id = "Qwen3-ASR-0.6B"
+stage = "asr"
+vram_gb = 2.0
+cpu_friendly = false
+best_fit = "8 GB GPU / Linux HTTP server (advanced)"
+targets = ["ja"]
+domains = ["general", "anime", "lyrics", "asmr"]
+backend = "qwen3-asr-http"
+quirks = []
+notes = "Advanced HTTP ASR option; stock vllm serve omits word timestamps unless paired with a Qwen3-ForcedAligner-0.6B wrapper and --served-model-name."
+
+[[models]]
+id = "Qwen3-ASR-1.7B"
+stage = "asr"
+vram_gb = 5.0
+cpu_friendly = false
+best_fit = "12-24 GB GPU / Linux HTTP server (advanced)"
+targets = ["ja"]
+domains = ["general", "anime", "lyrics", "asmr"]
+backend = "qwen3-asr-http"
+quirks = []
+notes = "Advanced HTTP ASR option; pair with a Qwen3-ForcedAligner-0.6B wrapper for word-level timestamps (use faster-whisper for zero-server setup)."
+
+[[models]]
+id = "audio-separator-bs-roformer"
+stage = "separator"
+vram_gb = 6.0
+cpu_friendly = false
+best_fit = "12-24 GB GPU / Apple Silicon Core ML"
+targets = ["ja"]
+domains = ["general", "anime", "lyrics"]
+backend = "2pass"
+quirks = []
+notes = "MIT-licensed python-audio-separator (BS-RoFormer / Mel-Band RoFormer); best vocal isolation for music-heavy videos."
+
+[[models]]
+id = "demucs-htdemucs"
+stage = "separator"
+vram_gb = 4.0
+cpu_friendly = true
+best_fit = "8 GB GPU / Mac / broad hardware"
+targets = ["ja"]
+domains = ["general", "anime", "lyrics"]
+backend = "2pass"
+quirks = []
+notes = "MIT-licensed Demucs (htdemucs) CLI for vocal/BGM separation on noisy videos."
+
+[presets.lite-cpu]
+name = "lite-cpu"
+target_machine = "CPU-only / 8 GB RAM"
+separator = "none"
+separator_note = "none (skip vocal separation on CPU)"
+asr_backend = "faster-whisper"
+asr_model = "large-v3-turbo"
+llm_model = "Qwen3-4B"
+llm_batch_size = 12
+disable_qwen3_thinking = true
+
+[presets.balanced-8gb]
+name = "balanced-8gb"
+target_machine = "8 GB GPU / 16 GB Mac"
+separator = "2pass"
+separator_note = "demucs (htdemucs)"
+asr_backend = "faster-whisper"
+asr_model = "large-v3-turbo"
+llm_model = "Qwen3-8B"
+llm_batch_size = 16
+disable_qwen3_thinking = true
+
+[presets.quality-16gb]
+name = "quality-16gb"
+target_machine = "12-16 GB GPU / 32 GB Mac"
+separator = "2pass"
+separator_note = "audio-separator (BS-RoFormer)"
+asr_backend = "faster-whisper"
+asr_model = "large-v3-turbo"
+llm_model = "Qwen3-14B"
+llm_batch_size = 25
+disable_qwen3_thinking = true
+
+[presets.max-24gb]
+name = "max-24gb"
+target_machine = "24 GB GPU / 36 GB+ Mac"
+separator = "2pass"
+separator_note = "audio-separator (BS-RoFormer)"
+asr_backend = "faster-whisper"
+asr_model = "large-v3-turbo"
+llm_model = "Qwen3-30B-A3B"
+llm_batch_size = 30
+disable_qwen3_thinking = true

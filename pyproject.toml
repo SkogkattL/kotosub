@@ -1,0 +1,72 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "kotosub"
+version = "0.1.1"
+description = "Turn Japanese video, anime, and ASMR into clean subtitles — 100% local."
+readme = "README.md"
+requires-python = ">=3.11,<3.15"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "kotosub contributors" }]
+dependencies = [
+    "typer>=0.12.0",
+    "pydantic>=2.7.0",
+    "httpx>=0.27.0",
+    "pyyaml>=6.0.1",
+    "platformdirs>=4.2.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/SkogkattL/kotosub"
+Repository = "https://github.com/SkogkattL/kotosub"
+Funding = "https://ko-fi.com/skogkatt"
+
+[project.optional-dependencies]
+whisper = ["faster-whisper>=1.0.0", "av>=13,<16"]
+whisper-cuda = [
+    "faster-whisper>=1.0.0",
+    "av>=13,<16",
+    "nvidia-cublas-cu12>=12.0,<=12.9.2.10; sys_platform == 'win32' or sys_platform == 'linux'",
+    "nvidia-cudnn-cu12>=9.0,<=9.9.0.52; sys_platform == 'win32' or sys_platform == 'linux'",
+]
+separator = ["audio-separator>=0.24.0"]
+
+[project.scripts]
+kotosub = "kotosub.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.2.0",
+    "mypy>=1.10.0",
+    "ruff>=0.6.0",
+    "types-PyYAML>=6.0.12",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/kotosub"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unused_configs = true
+disallow_any_generics = true
+no_implicit_reexport = true
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "SIM", "RUF"]
+ignore = ["B008", "RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]

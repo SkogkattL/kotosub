@@ -1,0 +1,31 @@
+# Python & uv
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+
+# kotosub runtime caches, reports & secrets
+.kotosub_cache/
+*.report.json
+*.smoketest.report.json
+*.smoketest.report.md
+.env
+
+# Local media files (keep bundled test fixture tracked)
+*.mkv
+*.mp4
+*.mov
+*.mp3
+*.flac
+*.m4a
+*.wav
+!src/kotosub/data/probe_ja_2s.wav
+
+# OS clutter
+.DS_Store
+Thumbs.db
